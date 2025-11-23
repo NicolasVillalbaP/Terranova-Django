@@ -1,0 +1,535 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+  
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f8f9fa;
+  }
+  
+  .dashboard-container {
+    display: flex;
+    min-height: 100vh;
+  }
+  
+  /* Sidebar */
+  .sidebar {
+    width: 240px;
+    background: white;
+    border-right: 1px solid #e5e7eb;
+    padding: 24px 0;
+    position: fixed;
+    height: 100vh;
+    left: 0;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .sidebar-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 24px;
+    margin-bottom: 32px;
+  }
+  
+  .sidebar-logo-icon {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 20px;
+  }
+  
+  .sidebar-logo-text {
+    font-size: 20px;
+    font-weight: 700;
+    color: #111827;
+  }
+  
+  .sidebar-nav {
+    flex: 1;
+  }
+  
+  .sidebar-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 24px;
+    color: #6b7280;
+    text-decoration: none;
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+  
+  .sidebar-nav-item:hover,
+  .sidebar-nav-item.active {
+    background: #f0fdf4;
+    color: #059669;
+    border-right: 3px solid #059669;
+  }
+  
+  .sidebar-nav-icon {
+    font-size: 20px;
+  }
+  
+  .sidebar-user {
+    padding: 16px 24px;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  
+  .sidebar-user-avatar {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+  }
+  
+  .sidebar-user-name {
+    font-weight: 600;
+    color: #111827;
+  }
+  
+  /* Main Content */
+  .main-content {
+    margin-left: 240px;
+    flex: 1;
+    padding: 0;
+  }
+  
+  /* Header Banner */
+  .header-banner {
+    background: linear-gradient(135deg, #047857 0%, #059669 50%, #10b981 100%);
+    padding: 40px 48px;
+    color: white;
+    border-radius: 0 0 24px 24px;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .header-banner::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -10%;
+    width: 400px;
+    height: 400px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    animation: float 6s ease-in-out infinite;
+  }
+  
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
+  }
+  
+  .header-banner-content {
+    position: relative;
+    z-index: 1;
+  }
+  
+  .header-banner h1 {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  
+  .header-banner p {
+    font-size: 16px;
+    opacity: 0.9;
+  }
+  
+  .header-banner p strong {
+    font-weight: 600;
+  }
+  
+  /* Content Container */
+  .content-container {
+    padding: 0 48px 48px;
+  }
+  
+  /* Section */
+  .section {
+    margin-bottom: 48px;
+  }
+  
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  
+  .section-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #111827;
+  }
+  
+  .section-subtitle {
+    color: #6b7280;
+    font-size: 14px;
+    margin-top: 4px;
+  }
+  
+  /* Cards Grid */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 24px;
+  }
+  
+  /* Appointment Card */
+  .appointment-card {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s;
+  }
+  
+  .appointment-card:hover {
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    transform: translateY(-4px);
+  }
+  
+  .appointment-card-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 12px;
+  }
+  
+  .appointment-card-detail {
+    color: #6b7280;
+    font-size: 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .appointment-card-status {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+  
+  .status-confirmed {
+    background: #d1fae5;
+    color: #059669;
+  }
+  
+  .status-pending {
+    background: #fef3c7;
+    color: #d97706;
+  }
+  
+  .btn-pay {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 10px 20px;
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    color: white;
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: all 0.3s;
+  }
+  
+  .btn-pay:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(5, 150, 105, 0.3);
+  }
+  
+  /* Payment Card */
+  .payment-card {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border-radius: 16px;
+    padding: 20px;
+    border: 1px solid #a7f3d0;
+  }
+  
+  .payment-card-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #047857;
+    margin-bottom: 12px;
+  }
+  
+  .payment-card-detail {
+    color: #065f46;
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+  
+  /* Product Card */
+  .product-card {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s;
+  }
+  
+  .product-card:hover {
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    transform: translateY(-6px);
+  }
+  
+  .product-card-image {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    position: relative;
+  }
+  
+  .product-card-content {
+    padding: 20px;
+  }
+  
+  .product-card-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 12px;
+  }
+  
+  .product-card-price {
+    font-size: 24px;
+    font-weight: 700;
+    color: #059669;
+    margin-bottom: 8px;
+  }
+  
+  .product-card-location {
+    color: #6b7280;
+    font-size: 14px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  
+  .btn-details {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    color: white;
+    text-decoration: none;
+    border-radius: 10px;
+    text-align: center;
+    font-weight: 600;
+    transition: all 0.3s;
+  }
+  
+  .btn-details:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(5, 150, 105, 0.3);
+  }
+  
+  /* Empty State */
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: #9ca3af;
+    font-size: 16px;
+  }
+  
+  /* Responsive */
+  @media (max-width: 768px) {
+    .sidebar {
+      width: 200px;
+    }
+    
+    .main-content {
+      margin-left: 200px;
+    }
+    
+    .header-banner {
+      padding: 32px 24px;
+    }
+    
+    .content-container {
+      padding: 0 24px 24px;
+    }
+    
+    .cards-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="dashboard-container">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">🌿</div>
+      <span class="sidebar-logo-text">Terranova</span>
+    </div>
+    
+    <nav class="sidebar-nav">
+      <a href="{% url 'home' %}" class="sidebar-nav-item active">
+        <span class="sidebar-nav-icon">🏠</span>
+        <span>Inicio</span>
+      </a>
+      <a href="#" class="sidebar-nav-item">
+        <span class="sidebar-nav-icon">❤️</span>
+        <span>Mis Favoritos</span>
+      </a>
+      <a href="#" class="sidebar-nav-item">
+        <span class="sidebar-nav-icon">📅</span>
+        <span>Citas</span>
+      </a>
+      <a href="#" class="sidebar-nav-item">
+        <span class="sidebar-nav-icon">🛒</span>
+        <span>Mis Compras</span>
+      </a>
+    </nav>
+    
+    <div class="sidebar-user">
+      <div class="sidebar-user-avatar">{{ username|first|upper }}</div>
+      <span class="sidebar-user-name">{{ username }}</span>
+    </div>
+  </aside>
+  
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Header Banner -->
+    <div class="header-banner">
+      <div class="header-banner-content">
+        <h1>Bienvenido de nuevo, {{ username }}</h1>
+        <p>Tienes <strong>{{ appointments|length }}</strong> citas programadas</p>
+      </div>
+    </div>
+    
+    <!-- Content Container -->
+    <div class="content-container">
+      <!-- Mis Citas Section -->
+      <section class="section">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Mis Citas</h2>
+            <p class="section-subtitle">Gestiona tus citas programadas</p>
+          </div>
+        </div>
+        
+        {% if appointments %}
+        <div class="cards-grid">
+          {% for a in appointments %}
+          <div class="appointment-card">
+            <h3 class="appointment-card-title">{{ a.product.name }}</h3>
+            <div class="appointment-card-detail">
+              <span>📅</span>
+              <span>{{ a.date }} — {{ a.time }}</span>
+            </div>
+            <span class="appointment-card-status {% if a.status == 'Confirmada' %}status-confirmed{% else %}status-pending{% endif %}">
+              {{ a.status }}
+            </span>
+            
+            {% if a.status != 'Confirmada' %}
+            <a href="{% url 'payment_view' a.id %}" class="btn-pay">
+              💳 Pagar Ahora
+            </a>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <p>No tienes citas programadas</p>
+        </div>
+        {% endif %}
+      </section>
+      
+      <!-- Mis Pagos Section -->
+      <section class="section">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Mis Pagos</h2>
+            <p class="section-subtitle">Historial de transacciones</p>
+          </div>
+        </div>
+        
+        {% if payments %}
+        <div class="cards-grid">
+          {% for p in payments %}
+          <div class="payment-card">
+            <h3 class="payment-card-title">Pago #{{ p.id }}</h3>
+            <div class="payment-card-detail"><strong>Valor:</strong> ${{ p.amount }}</div>
+            <div class="payment-card-detail"><strong>Método:</strong> {{ p.method }}</div>
+            <div class="payment-card-detail"><strong>Fecha:</strong> {{ p.created_at }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <p>No tienes pagos registrados</p>
+        </div>
+        {% endif %}
+      </section>
+      
+      <!-- Productos Section -->
+      <section class="section">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Recomendado para ti</h2>
+            <p class="section-subtitle">Basado en tus búsquedas y preferencias</p>
+          </div>
+        </div>
+        
+        <div class="cards-grid">
+          {% for p in products %}
+          <div class="product-card">
+            {% if p.image_url %}
+            <img src="/media/{{ p.image_url }}" alt="{{ p.name }}" class="product-card-image">
+            {% else %}
+            <img src="/placeholder.svg?height=200&width=400" alt="{{ p.name }}" class="product-card-image">
+            {% endif %}
+            
+            <div class="product-card-content">
+              <h3 class="product-card-title">{{ p.name }}</h3>
+              <div class="product-card-price">${{ p.price|floatformat:0 }}</div>
+              <div class="product-card-location">
+                <span>📍</span>
+                <span>{{ p.location }}</span>
+              </div>
+              <a href="{% url 'product_detail' p.id %}" class="btn-details">
+                👁️ Ver detalles
+              </a>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+{% endblock %}

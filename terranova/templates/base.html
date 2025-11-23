@@ -1,0 +1,40 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Terranova</title>
+
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+  <header>
+    {% if user.is_authenticated %}
+      <div class="top-links">
+        Hola, {{ user.first_name }} |
+        <a href="{% url 'logout' %}">Salir</a>
+      </div>
+    {% else %}
+      <div class="top-links">
+        <a href="{% url 'login' %}">Entrar</a> |
+        <a href="{% url 'register' %}">Registrarse</a>
+      </div>
+    {% endif %}
+  </header>
+
+  <hr class="divider">
+
+  {% if messages %}
+    <ul>
+      {% for msg in messages %}
+        <li>{{ msg }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+</body>
+</html>

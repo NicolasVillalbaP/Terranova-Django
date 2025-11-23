@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Pagar cita #{{ appointment.id }} - {{ appointment.product.name }}</h2>
+<p>Fecha: {{ appointment.date }} - Hora: {{ appointment.time }}</p>
+<p>Monto sugerido: <strong>${{ appointment.product.price|floatformat:0 }}</strong></p>
+
+<form method="post">
+    {% csrf_token %}
+    <label>Método de pago</label>
+    <select name="method" required>
+        <option value="Nequi">Nequi</option>
+        <option value="PSE">PSE</option>
+        <option value="Transferencia">Transferencia bancaria</option>
+        <option value="Efectivo">Efectivo (ya pagado en persona)</option>
+    </select>
+
+    <label>Referencia / código</label>
+    <input type="text" name="reference" placeholder="Opcional">
+
+    <input type="hidden" name="amount" value="{{ appointment.product.price }}">
+
+    <button type="submit">Realizar pago</button>
+</form>
+{% endblock %}
